@@ -79,13 +79,17 @@ module RailsPerformance
       next unless RailsPerformance.enabled
 
       ActionView::LogSubscriber.send :prepend, RailsPerformance::Extensions::View
-
       if defined?(ActiveRecord)
         structured_events = defined?(ActiveSupport::EventReporter::LogSubscriber) &&
           ActiveRecord::LogSubscriber < ActiveSupport::EventReporter::LogSubscriber
         db_extension = structured_events ? RailsPerformance::Extensions::StructuredDb : RailsPerformance::Extensions::Db
 
         ActiveRecord::LogSubscriber.send :prepend, db_extension
+        # ActiveRecord::LogSubscriber#sql is only dispatched when the log level
+        # permits :debug. Subscribe to the notification directly as well so SQL
+        # traces are still recorded when log_level is higher than :debug; the
+        # subscription skips events at :debug to avoid recording each query twice.
+        RailsPerformance::Extensions::Db.subscribe unless structured_events
       end
 
       if defined?(::Rake::Task) && RailsPerformance.include_rake_tasks
