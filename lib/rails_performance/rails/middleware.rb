@@ -10,6 +10,8 @@ module RailsPerformance
       end
 
       def call!(env)
+        request = CurrentRequest.current
+
         if %r{#{RailsPerformance.mount_at}}.match?(env["PATH_INFO"])
           RailsPerformance.skip = true
         end
@@ -18,14 +20,14 @@ module RailsPerformance
 
         if !RailsPerformance.skip
           RailsPerformance::Models::TraceRecord.new(
-            request_id: CurrentRequest.current.request_id,
-            value: CurrentRequest.current.tracings
+            request_id: request.request_id,
+            value: request.tracings
           ).save
         end
 
-        CurrentRequest.cleanup
-
         [@status, @headers, @response]
+      ensure
+        CurrentRequest.cleanup
       end
     end
 

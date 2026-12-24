@@ -7,6 +7,8 @@ module RailsPerformance
         return yield unless RailsPerformance.enabled
         return yield unless RailsPerformance.include_custom_events
 
+        standalone = CurrentRequest.existing.nil?
+
         begin
           now = RailsPerformance::Utils.time
           status = "success"
@@ -24,7 +26,7 @@ module RailsPerformance
             datetime: now.strftime(RailsPerformance::FORMAT),
             datetimei: now.to_i
           ).save
-          CurrentRequest.cleanup
+          CurrentRequest.cleanup if standalone
         end
       end
     end

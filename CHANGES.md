@@ -1,5 +1,9 @@
 - Unreleased
 
+* Scope SQL/view trace recording to an explicit request context so background threads (e.g. ActiveJob/GoodJob workers) no longer accumulate unbounded traces in `CurrentRequest`.
+* Always clean up the request context in the HTTP middleware, including when the app raises.
+* Record SQL traces when `log_level` is higher than `:debug` without duplicating them at `:debug`.
+
 - 1.6.0
 
 * Fix UsageChart units by @botandrose in https://github.com/igorkasyanchuk/rails_performance/pull/160

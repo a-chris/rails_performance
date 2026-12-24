@@ -12,6 +12,19 @@ module RailsPerformance
       CurrentRequest.init
     end
 
+    # The request context already started for this thread, if any.
+    # Unlike .current it never creates one: a background thread that only emits
+    # SQL/view notifications must not build a context it will never clean up.
+    def self.existing
+      Thread.current[:rp_current_request]
+    end
+
+    # Records a trace only when a context was explicitly started for the
+    # current thread (HTTP middleware, Grape, ...).
+    def self.trace(options = {})
+      existing&.trace(options)
+    end
+
     def self.cleanup
       RailsPerformance.log "----------------------------------------------------> CurrentRequest.cleanup !!!!!!!!!!!! -------------------------\n\n"
       RailsPerformance.skip = false

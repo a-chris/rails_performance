@@ -16,8 +16,10 @@ module RailsPerformance
       # }
 
       def call(event_name, started, finished, event_id, payload)
+        request = CurrentRequest.existing
+        return unless request
         return if RailsPerformance.skip
-        return if CurrentRequest.current.data
+        return if request.data
 
         # TODO do we need this new?
         event = ActiveSupport::Notifications::Event.new(event_name, started, finished, event_id, payload)
@@ -45,7 +47,7 @@ module RailsPerformance
 
         # pass the record to Thread.current
         # and saves later in middleware
-        CurrentRequest.current.data = record
+        request.data = record
       end
     end
   end
